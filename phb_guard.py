@@ -1,19 +1,42 @@
-import os
-import psutil
+"""Process lock helper with a platform-neutral temp directory."""
 
-LOCK_FILE = "/tmp/phb_v21.lock"
+import os
+import signal
+import tempfile
+
+try:
+    import psutil
+except ImportError:
+    psutil = None
+
+LOCK_FILE = os.path.join(tempfile.gettempdir(), "phb_v21.lock")
+
+
+def _pid_alive(pid):
+    if psutil is not None:
+        return psutil.pid_exists(pid)
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
+
 
 def acquire_lock():
     if os.path.exists(LOCK_FILE):
-        with open(LOCK_FILE, "r") as f:
-            pid = int(f.read().strip())
+        try:
+            with open(LOCK_FILE, "r", encoding="utf-8") as fh:
+                pid = int(fh.read().strip())
+        except (OSError, ValueError):
+            pid = 0
+        if pid and _pid_alive(pid):
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except OSError:
+                pass
 
-        # kill stale process if exists
-        if psutil.pid_exists(pid):
-            os.system(f"kill -9 {pid}")
-
-    with open(LOCK_FILE, "w") as f:
-        f.write(str(os.getpid()))
+    with open(LOCK_FILE, "w", encoding="utf-8") as fh:
+        fh.write(str(os.getpid()))
 
 
 def release_lock():

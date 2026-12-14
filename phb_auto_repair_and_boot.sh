@@ -2,14 +2,13 @@
 
 echo "🧠 PHB FULL AUTO-REPAIR + BOOT SYSTEM STARTING..."
 
-BASE="/data/data/com.termux/files/home/phb-api"
-cd $BASE || exit
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
+cd "$ROOT" || exit
 
 # ----------------------------
 # 1. CLEAN OLD PROCESSES
 # ----------------------------
 pkill -f uvicorn || true
-pkill -f python || true
 sleep 1
 
 # ----------------------------
@@ -168,21 +167,16 @@ PY
 # 9. SAFE RUN SCRIPT
 # ----------------------------
 cat > run.sh << 'SH'
-#!/bin/bash
-
+#!/usr/bin/env bash
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "$ROOT"
+export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
+if command -v python3 >/dev/null 2>&1; then PYTHON=python3; else PYTHON=python; fi
 echo "🧠 PHB AUTO SYSTEM BOOTING"
-
-cd /data/data/com.termux/files/home/phb-api
-
-export PYTHONPATH=.
-
-pkill -f uvicorn || true
-pkill -f python || true
+pkill -f "uvicorn main:app" 2>/dev/null || true
 sleep 1
-
-python worker_engine/worker.py &
-uvicorn main:app --host 0.0.0.0 --port 8000
-
+"$PYTHON" worker_engine/worker.py &
+exec "$PYTHON" -m uvicorn main:app --host "${PHB_HOST:-127.0.0.1}" --port "${PHB_PORT:-8000}"
 SH
 
 chmod +x run.sh

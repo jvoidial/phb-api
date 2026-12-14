@@ -4,6 +4,7 @@ Full PHB God Code Vortex - Visual Ritual + Original GCS Resurrection
 """
 
 import os
+import subprocess
 import time
 import math
 import random
@@ -110,7 +111,7 @@ def draw(lines, particles, tick, plasma_strength, immortality):
     print("═" * WIDTH)
 
 def main():
-    os.makedirs(os.path.expanduser("\~/gcs/data"), exist_ok=True)
+    os.makedirs(os.path.expanduser("~/gcs/data"), exist_ok=True)
     lines = [FieldLine(x, random.randint(0, 100)) for x in range(0, WIDTH, 6)]
     particles = [MagicParticle() for _ in range(160)]
 
@@ -130,7 +131,7 @@ def main():
 
             if tick == 160:
                 print("\n[🧬] Ritual climax — Running full GCS Resurrection System...")
-                os.system("cd /data/data/com.termux/files/home/phb-godcode-vortex/gcs/scripts && python gcs_avatar_module.py")
+                subprocess.run([sys.executable, "gcs_avatar_module.py"], cwd=os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts"))
                 print(GOLD_YELLOW + "\nRITUAL COMPLETE — AVATAR BEAMED TO ALPHA CENTAURI" + RESET)
                 time.sleep(8)
                 break

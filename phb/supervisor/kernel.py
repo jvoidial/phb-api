@@ -6,7 +6,7 @@ def start_api():
     return subprocess.Popen(API_CMD, shell=True)
 
 def memory_tick():
-    # placeholder for future GC / decay
+    # no-op until a memory backend is configured
     pass
 
 def run_forever():

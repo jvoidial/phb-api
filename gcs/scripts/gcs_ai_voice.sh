@@ -1,7 +1,8 @@
-#!/data/data/com.termux/files/usr/bin/bash
+#!/usr/bin/env bash
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/../.." && pwd)"
 
-LOG_FILE="$HOME/gcs/logs/gcs_ai_voice.log"
-COMMAND_FILE="$HOME/gcs/scripts/phb_command.txt"
+LOG_FILE="$ROOT/gcs/logs/gcs_ai_voice.log"
+COMMAND_FILE="$ROOT/gcs/scripts/phb_command.txt"
 
 mkdir -p "$(dirname "$LOG_FILE")"
 
@@ -10,7 +11,11 @@ log() {
 }
 
 speak() {
-  termux-tts-speak "$1"
+  if command -v termux-tts-speak >/dev/null 2>&1; then
+    termux-tts-speak "$1"
+  else
+    echo "[voice] $1"
+  fi
 }
 
 interpret() {
@@ -39,6 +44,11 @@ interpret() {
 }
 
 log "GCS AI Voice Interface Activated."
+
+if ! command -v termux-speech-to-text >/dev/null 2>&1; then
+  echo "termux-speech-to-text is required. Install Termux:API and 'pkg install termux-api'." >&2
+  exit 1
+fi
 
 while true; do
   speak "Speak your command."

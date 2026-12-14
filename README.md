@@ -1,156 +1,131 @@
 # phb-api
-# 🧠 PHB AI Operating System (PHB OS)
 
-A modular, event-driven AI runtime system built on FastAPI with a plugin architecture, persistent memory layer, and hardened execution core.
+Legacy standalone PHB API package. The maintained command center lives in
+[`phb-ai-os`](https://github.com/jvoidial/phb-ai-os). This repo keeps the
+original FastAPI service, the companion endpoint, kernel boot, and the
+Docker/Procfile deployment.
 
+## Layout
 
-"git clone https://github.com/jvoidial/phb-api.git
-cd phb-api"
+| Path | Purpose |
+|---|---|
+| `main.py` | Minimal FastAPI app: `GET /`, `POST /message` |
+| `app.py` | Companion endpoint `POST /v1/companion` routed through `phb_runtime` |
+| `install.sh` | Installs requirements with the active python3 |
+| `phb-api/run.sh` | Starts uvicorn on `127.0.0.1:8000` |
+| `phb/` | Kernel, supervisor, memory, and bridge packages |
+| `Dockerfile`, `Procfile` | Container and platform deploy |
+| `gcs/`, `services/`, `agents/` | Legacy modules and experiments |
 
+## Platform support
 
-"cat << 'EOF' > install.sh
-#!/bin/bash
+| Platform | Install | Run | Notes |
+|---|---|---|---|
+| Termux (Android) | `pkg install python` | `./phb-api/run.sh` | binds `127.0.0.1` |
+| Linux | `sudo apt install python3 python3-venv` | `./phb-api/run.sh` | reference environment |
+| macOS | `brew install python` | `./phb-api/run.sh` | Terminal.app or iTerm2 |
+| Windows | Python 3.10+ from python.org | `py -m uvicorn main:app --host 127.0.0.1 --port 8000` | PowerShell or cmd |
 
-echo "🧠 PHB AI OS INSTALLER STARTING..."
+The Ubuntu, macOS, and Windows runners in `.github/workflows/ci.yml` install
+the requirements, run the tests, and start the API for a `/health` smoke test
+on Python 3.10 and 3.12.
 
-if [ ! -d "phb-api" ]; then
-  git clone https://github.com/jvoidial/phb-api.git
-fi
+## Run
 
-cd phb-api || exit 1
+```bash
+./install.sh          # installs requirements with the active python3
+./phb-api/run.sh      # starts uvicorn on 127.0.0.1:8000
+```
 
-mkdir -p phb/{cognition,memory,bridge,supervisor,world_model,sync}
+Set `PHB_HOST=0.0.0.0` only when a firewall or reverse proxy protects the port.
+`PHB_PORT` changes the port.
 
-touch phb/__init__.py
-touch phb/cognition/__init__.py
-touch phb/memory/__init__.py
-touch phb/bridge/__init__.py
-touch phb/supervisor/__init__.py
+Manual start:
 
-export PYTHONPATH=$PWD
+```bash
+python3 -m pip install -r requirements.txt
+python3 -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
 
-if [ -f requirements.txt ]; then
-  pip install -r requirements.txt
-fi
+Windows PowerShell:
 
-pkill -f uvicorn || true
+```powershell
+py -m pip install -r requirements.txt
+py -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
 
-echo "🚀 Starting PHB OS..."
-bash phb-api/run.sh &
+Kernel boot (single-instance lock under `~/.phb`):
 
-sleep 3
+```bash
+python3 phb/kernel/boot.py
+```
 
-curl -s http://localhost:8000/ || echo "⚠ Server starting..."
+Companion API:
 
-echo "🟢 INSTALL COMPLETE"
-echo "👉 http://localhost:8000"
-EOF"
+```bash
+uvicorn app:app --host 127.0.0.1 --port 8000
+```
 
+Container:
 
-"chmod +x install.sh
-bash install.sh"
+```bash
+docker build -t phb-api .
+docker run -p 8000:8000 phb-api
+```
 
-Current Stable Version: **v3.2.1 (Stability Hardening)**
+## Endpoints
 
----
+| Method | Path | Description |
+|---|---|---|
+| GET | `/` | Status string |
+| GET | `/health` | Health and symbolic protocol version |
+| GET | `/symbolic` | Symbolic protocol catalog |
+| GET | `/symbolic/vortex` | Deterministic vortex snapshot |
+| POST | `/symbolic/{command}` | Execute a symbolic command |
+| POST | `/message` | Echo with per-user in-memory history |
+| POST | `/v1/companion` | Companion routing (`app.py`) |
 
-## ⚙️ Overview
+## Symbolic protocol
 
-PHB OS is a lightweight AI operating system architecture designed to behave like a controlled runtime kernel rather than a traditional chatbot.
+`phb_symbolic` carries the bounded vortex, geometry, boundary, and ritual
+vocabulary shared with the other PHB repos. Ritual names map to deterministic
+software actions; they do not claim physical, medical, magical, or supernatural
+effects.
 
-It provides:
+```bash
+curl -s localhost:8000/symbolic
+curl -s 'localhost:8000/symbolic/vortex?seed=phone'
+curl -s -X POST localhost:8000/symbolic/classify \
+  -H 'content-type: application/json' \
+  -d '{"text":"quantum healing"}'
+```
 
-- 🧠 Persistent user memory layer
-- 🔌 Plugin-based tool execution system
-- ⚡ Event-driven message routing
-- 🛡 Safe execution and crash isolation
-- 📦 Modular AI system design (kernel-style architecture)
+See [docs/SYMBOLIC_PROTOCOL.md](docs/SYMBOLIC_PROTOCOL.md).
 
----
+## Tests
 
-## 🧠 Core Design Principles
+```bash
+python -m unittest discover -s tests
+```
 
-### 1. Deterministic Execution
-Every input flows through a controlled pipeline:
+Smoke test after install:
 
+```bash
+curl -s localhost:8000/
+curl -s -X POST localhost:8000/message \
+  -H 'content-type: application/json' \
+  -d '{"user_id":"a","message":"hi"}'
+```
 
----
+## Security
 
-### 2. Plugin Isolation
-Plugins are dynamically loaded and safely isolated so that failures do not crash the system.
+- `main.py` keeps messages in process memory only; a restart clears them.
+- Bind to `127.0.0.1` unless authentication and TLS sit in front.
+- Do not commit `.env`, tokens, or device identifiers.
 
----
+## Related
 
-### 3. Memory Persistence
-User interactions are stored in a lightweight persistent memory layer for contextual continuity.
-
----
-
-### 4. Event-Driven Architecture
-Internal system communication is handled through an event bus model rather than direct coupling.
-
----
-
-## 🚀 Features
-
-### 🧠 Memory System
-- Stores per-user message history
-- Provides interaction count tracking
-- Thread-safe writes (v3.2.1 hardened)
-
----
-
-### 🔌 Plugin System
-- Auto-loads Python plugins from `/phb/plugins`
-- Safe execution with exception isolation
-- Returns first valid plugin response
-
----
-
-### ⚡ Event Bus
-- Decoupled message routing system
-- Safe handler execution (no silent failures)
-- Extensible event architecture
-
-
-
-### 🛡 Stability Layer (v3.2.1)
-- Plugin crash isolation
-- Memory consistency locks
-- Hardened event handling
-- Improved runtime safety
-
----
-cat << 'EOF' > README.md
-
-# 🧠 PHB AI OPERATING SYSTEM (PHB OS)
-
-A modular **cognitive operating system for AI reasoning, memory, and autonomous execution** built on FastAPI.
-
-Current Version: **v4.x Cognitive Runtime Series**
-
----
-
-## ⚙️ Overview
-
-PHB OS is not a chatbot.
-
-It is a **cognitive runtime kernel** designed to behave like an AI operating system with:
-
-- 🧠 Persistent memory layer  
-- 🤖 Long-horizon reasoning engine  
-- 🌍 World model prediction system  
-- 🔗 Bridge routing architecture  
-- 🛠 Supervisor + runtime stability layer  
-- 🔄 Auto-healing execution system  
-
-It transforms input into **structured thought, memory, planning, and execution cycles**.
-
----
-
-## 🧠 What PHB Actually Does
-
-When you send input like:
-
-```text
-"hello brain"
+- `phb-godcode-vortex`: signed mesh and engine
+- `phb-ai-os`: FastAPI command center, WebSocket, dashboard
+- `god-code-phb-system-AI-system`: memory and orchestration
+- `phb-gcs-rootless_phone_system_0dayvoid`: security, vault, compatibility
