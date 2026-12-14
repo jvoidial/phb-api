@@ -15,6 +15,7 @@ import urllib.request
 from collections import deque
 from dataclasses import dataclass
 from typing import Any, Callable, Iterable
+from urllib.parse import urlparse
 
 import jwt
 from jwt import PyJWK
@@ -255,8 +256,11 @@ class PartnerRateLimiter:
 
 
 def _fetch_jwks(uri: str) -> dict[str, Any]:
+    parsed = urlparse(uri)
+    if parsed.scheme != "https" or not parsed.netloc:
+        raise PartnerAuthError("JWKS URI must be an absolute https URL")
     request = urllib.request.Request(uri, headers={"User-Agent": "phb-api-partner-auth/1.0"})
-    with urllib.request.urlopen(request, timeout=5) as response:
+    with urllib.request.urlopen(request, timeout=5) as response:  # nosec B310 - scheme checked above
         return json.load(response)
 
 

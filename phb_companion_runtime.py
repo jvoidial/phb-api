@@ -4,6 +4,8 @@ import json
 import os
 import urllib.request
 
+from phb.safe_url import require_http_url
+
 def main():
     try:
         raw = sys.stdin.read().strip()
@@ -23,13 +25,13 @@ def main():
 
     base_url = os.environ.get("PHB_API_URL","https://phb-api-production.up.railway.app").rstrip("/")
     path = os.environ.get("PHB_API_PATH","/v1/companion")
-    url = f"{base_url}{path}"
+    url = require_http_url(f"{base_url}{path}")
 
     body = json.dumps({"message":message,"context":context}).encode("utf-8")
     req = urllib.request.Request(url, data=body, headers={"Content-Type":"application/json"}, method="POST")
 
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
+        with urllib.request.urlopen(req, timeout=30) as resp:  # nosec B310 - URL validated above
             resp_body = resp.read().decode("utf-8")
             try:
                 data = json.loads(resp_body)

@@ -9,7 +9,9 @@ import time
 import urllib.request
 from datetime import datetime
 
-URL = "http://127.0.0.1:8000/message"
+from phb.safe_url import require_http_url
+
+URL = require_http_url("http://127.0.0.1:8000/message")
 LOG_FILE = "phb_daemon.log"
 LAST_STATE_FILE = "phb_last_state.txt"
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -28,7 +30,7 @@ def is_alive():
         req = urllib.request.Request(
             URL, data=data, headers={"Content-Type": "application/json"}
         )
-        with urllib.request.urlopen(req, timeout=2) as resp:
+        with urllib.request.urlopen(req, timeout=2) as resp:  # nosec B310 - URL validated above
             return resp.status == 200
     except Exception:
         return False

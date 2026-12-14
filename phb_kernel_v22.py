@@ -1,6 +1,7 @@
 import time
 from phb_memory_v22 import write
 from phb_event_worker_v22 import push, start_worker
+from phb.safe_math import safe_calc
 
 SYSTEM_MODE = "PHB_V22_DISTRIBUTED_EVENT_OS"
 
@@ -13,8 +14,8 @@ def tool_exec(tool, data):
 
     if tool == "calc":
         try:
-            return str(eval(data, {"__builtins__": {}}))
-        except:
+            return safe_calc(data)
+        except (SyntaxError, ValueError, ZeroDivisionError, OverflowError):
             return "error"
 
     if tool == "analyze":

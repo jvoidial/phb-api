@@ -1,5 +1,7 @@
 import time
 
+from phb.safe_math import safe_calc
+
 def run_tool(msg):
     msg = msg.lower()
 
@@ -9,8 +11,8 @@ def run_tool(msg):
     if "calc" in msg:
         try:
             expr = msg.replace("calc", "").strip()
-            return str(eval(expr))
-        except:
+            return safe_calc(expr)
+        except (SyntaxError, ValueError, ZeroDivisionError, OverflowError):
             return "calc error"
 
     if "hello" in msg:

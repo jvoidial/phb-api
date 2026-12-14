@@ -1,9 +1,9 @@
-import os, time, subprocess, signal
+import os, shlex, time, subprocess, signal
 
 API_CMD = "uvicorn main:app --host 0.0.0.0 --port 8000"
 
 def start_api():
-    return subprocess.Popen(API_CMD, shell=True)
+    return subprocess.Popen(shlex.split(API_CMD))
 
 def memory_tick():
     # no-op until a memory backend is configured
