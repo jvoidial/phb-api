@@ -41,12 +41,37 @@ docker run -p 8000:8000 phb-api
 | Method | Path | Description |
 |---|---|---|
 | GET | `/` | Status string |
+| GET | `/health` | Health and symbolic protocol version |
+| GET | `/symbolic` | Symbolic protocol catalog |
+| GET | `/symbolic/vortex` | Deterministic vortex snapshot |
+| POST | `/symbolic/{command}` | Execute a symbolic command |
 | POST | `/message` | Echo with per-user in-memory history |
 | POST | `/v1/companion` | Companion routing (`app.py`) |
 
+## Symbolic protocol
+
+`phb_symbolic` carries the bounded vortex, geometry, boundary, and ritual
+vocabulary shared with the other PHB repos. Ritual names map to deterministic
+software actions; they do not claim physical, medical, magical, or supernatural
+effects.
+
+```bash
+curl -s localhost:8000/symbolic
+curl -s 'localhost:8000/symbolic/vortex?seed=phone'
+curl -s -X POST localhost:8000/symbolic/classify \
+  -H 'content-type: application/json' \
+  -d '{"text":"quantum healing"}'
+```
+
+See [docs/SYMBOLIC_PROTOCOL.md](docs/SYMBOLIC_PROTOCOL.md).
+
 ## Tests
 
-This repo has no test suite. Smoke test after install:
+```bash
+python -m unittest discover -s tests
+```
+
+Smoke test after install:
 
 ```bash
 curl -s localhost:8000/
