@@ -30,6 +30,16 @@ class SymbolicApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["label"], "not science")
 
+    def test_api_alias_catalog(self):
+        response = self.client.get("/api/symbolic")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["protocol"], "phb-symbolic")
+
+    def test_api_alias_command(self):
+        response = self.client.post("/api/symbolic/classify", json={"text": "astrology"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["label"], "not science")
+
 
 if __name__ == "__main__":
     unittest.main()
