@@ -11,16 +11,53 @@ Docker/Procfile deployment.
 |---|---|
 | `main.py` | Minimal FastAPI app: `GET /`, `POST /message` |
 | `app.py` | Companion endpoint `POST /v1/companion` routed through `phb_runtime` |
-| `run.sh` | Boots `phb/kernel/boot.py` |
+| `install.sh` | Installs requirements with the active python3 |
+| `phb-api/run.sh` | Starts uvicorn on `127.0.0.1:8000` |
 | `phb/` | Kernel, supervisor, memory, and bridge packages |
 | `Dockerfile`, `Procfile` | Container and platform deploy |
 | `gcs/`, `services/`, `agents/` | Legacy modules and experiments |
 
+## Platform support
+
+| Platform | Install | Run | Notes |
+|---|---|---|---|
+| Termux (Android) | `pkg install python` | `./phb-api/run.sh` | binds `127.0.0.1` |
+| Linux | `sudo apt install python3 python3-venv` | `./phb-api/run.sh` | reference environment |
+| macOS | `brew install python` | `./phb-api/run.sh` | Terminal.app or iTerm2 |
+| Windows | Python 3.10+ from python.org | `py -m uvicorn main:app --host 127.0.0.1 --port 8000` | PowerShell or cmd |
+
+The Ubuntu, macOS, and Windows runners in `.github/workflows/ci.yml` install
+the requirements, run the tests, and start the API for a `/health` smoke test
+on Python 3.10 and 3.12.
+
 ## Run
 
 ```bash
-pip install -r requirements.txt
-uvicorn main:app --host 127.0.0.1 --port 8000
+./install.sh          # installs requirements with the active python3
+./phb-api/run.sh      # starts uvicorn on 127.0.0.1:8000
+```
+
+Set `PHB_HOST=0.0.0.0` only when a firewall or reverse proxy protects the port.
+`PHB_PORT` changes the port.
+
+Manual start:
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+Windows PowerShell:
+
+```powershell
+py -m pip install -r requirements.txt
+py -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+Kernel boot (single-instance lock under `~/.phb`):
+
+```bash
+python3 phb/kernel/boot.py
 ```
 
 Companion API:

@@ -1,7 +1,12 @@
-#!/data/data/com.termux/files/usr/bin/sh
+#!/usr/bin/env sh
 set -e
 
 cd "$(dirname "$0")/.."
+if command -v python3 >/dev/null 2>&1; then
+  PYTHON=python3
+else
+  PYTHON=python
+fi
 
 echo "PHB + P2P ORCHESTRATOR"
 echo "-----------------------"
@@ -21,7 +26,7 @@ echo "---------"
 # 2) Start P2P listener if present
 if [ -f "gcs/scripts/p2p_listener.py" ]; then
     echo "→ Starting P2P listener (background)..."
-    nohup python3 gcs/scripts/p2p_listener.py > gcs/p2p_listener.log 2>&1 &
+    nohup "$PYTHON" gcs/scripts/p2p_listener.py > gcs/p2p_listener.log 2>&1 &
     echo "   Log: gcs/p2p_listener.log"
 else
     echo "✗ No P2P listener found at gcs/scripts/p2p_listener.py"
@@ -30,7 +35,7 @@ fi
 # 3) Optional: send a heartbeat / evolution message if sender exists
 if [ -f "gcs/scripts/p2p_send.py" ]; then
     echo "→ Sending PHB evolution heartbeat..."
-    python3 gcs/scripts/p2p_send.py "PHB_EVOLUTION_HEARTBEAT"
+    "$PYTHON" gcs/scripts/p2p_send.py "PHB_EVOLUTION_HEARTBEAT"
 else
     echo "✗ No P2P sender found at gcs/scripts/p2p_send.py"
 fi

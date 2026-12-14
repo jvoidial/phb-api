@@ -1,20 +1,21 @@
-#!/data/data/com.termux/files/usr/bin/bash
+#!/usr/bin/env bash
 set -e
 
 # === CONFIG ===
 PHB_API_URL="${PHB_API_URL:-https://phb-api-production.up.railway.app}"
 PHB_API_PATH="${PHB_API_PATH:-/v1/companion}"
-PYBIN="/data/data/com.termux/files/usr/bin/python3"
+PYBIN="${PHB_PYTHON:-python3}"
+command -v "$PYBIN" >/dev/null 2>&1 || PYBIN=python
 
 # === CHECK PYTHON ===
-if [ ! -x "$PYBIN" ]; then
+if ! command -v "$PYBIN" >/dev/null 2>&1; then
   echo "Python3 not found. Install with: pkg install python" >&2
   exit 1
 fi
 
 # === WRITE PYTHON HYPER-ENGINE RUNTIME ===
 cat << 'PYEOF' > phb_hyper_engine.py
-#!/data/data/com.termux/files/usr/bin/python3
+#!/usr/bin/env python3
 import sys, json, os, urllib.request
 
 def main():
@@ -64,7 +65,7 @@ if __name__ == "__main__":
     main()
 PYEOF
 
-chmod +x phb_hyper_engine.py
+chmod +x phb_hyper_engine.py 2>/dev/null || true
 
 echo "PHB Hyper-Engine Runtime installed."
 echo ""

@@ -1,14 +1,14 @@
-#!/bin/bash
-
-echo "🧠 PHB NEURAL OS MASTER BOOT"
-
-cd /data/data/com.termux/files/home/phb-api
-
-# kill any old servers safely
-pkill -f uvicorn
-
-# optional: give system breathing time
-sleep 1
-
-# ALWAYS use single stable entrypoint
-uvicorn main:app --host 0.0.0.0 --port 8000
+#!/usr/bin/env bash
+# Start the neural OS API from any checkout location.
+set -e
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)"
+cd "$ROOT"
+if command -v pkill >/dev/null 2>&1; then
+  pkill -f "uvicorn main:app" >/dev/null 2>&1 || true
+fi
+if command -v python3 >/dev/null 2>&1; then
+  PYTHON=python3
+else
+  PYTHON=python
+fi
+exec "$PYTHON" -m uvicorn main:app --host "${PHB_HOST:-127.0.0.1}" --port "${PHB_PORT:-8000}"

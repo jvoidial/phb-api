@@ -2,11 +2,11 @@
 
 echo "🧠 PHB FULL SYNC PATCH STARTING..."
 
-cd /data/data/com.termux/files/home/phb-api || exit 1
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "$ROOT" || exit 1
 
 echo "🧹 Stopping old services..."
 pkill -f uvicorn
-pkill -f python
 sleep 1
 
 echo "🧠 Fixing runtime state safety..."
@@ -65,16 +65,15 @@ PY
 echo "🧠 Creating safe run script..."
 
 cat << 'RUN' > run.sh
-#!/bin/bash
-
+#!/usr/bin/env bash
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "$ROOT"
+export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
+if command -v python3 >/dev/null 2>&1; then PYTHON=python3; else PYTHON=python; fi
 echo "🧠 PHB SAFE CORE BOOTING..."
-
-cd /data/data/com.termux/files/home/phb-api
-
-pkill -f uvicorn
+pkill -f "uvicorn main:app" 2>/dev/null || true
 sleep 1
-
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+exec "$PYTHON" -m uvicorn main:app --host "${PHB_HOST:-127.0.0.1}" --port "${PHB_PORT:-8000}"
 RUN
 
 chmod +x run.sh
