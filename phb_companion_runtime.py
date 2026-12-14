@@ -25,12 +25,13 @@ def main():
 
     base_url = os.environ.get("PHB_API_URL","https://phb-api-production.up.railway.app").rstrip("/")
     path = os.environ.get("PHB_API_PATH","/v1/companion")
-    url = require_http_url(f"{base_url}{path}")
+    url = f"{base_url}{path}"
 
     body = json.dumps({"message":message,"context":context}).encode("utf-8")
-    req = urllib.request.Request(url, data=body, headers={"Content-Type":"application/json"}, method="POST")
 
     try:
+        url = require_http_url(url)
+        req = urllib.request.Request(url, data=body, headers={"Content-Type":"application/json"}, method="POST")
         with urllib.request.urlopen(req, timeout=30) as resp:  # nosec B310 - URL validated above
             resp_body = resp.read().decode("utf-8")
             try:

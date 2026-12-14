@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-API_DIR = ROOT / "phb-api"
+API_DIR = ROOT
 
 
 def build_command(host: str, port: int, reload: bool = False) -> list[str]:

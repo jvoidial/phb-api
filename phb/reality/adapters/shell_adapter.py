@@ -23,7 +23,10 @@ class ShellAdapter:
         if not self.allowed_commands:
             return {"status": "blocked", "reason": "shell adapter disabled; set PHB_SHELL_ALLOWLIST"}
 
-        argv = shlex.split(cmd)
+        try:
+            argv = shlex.split(cmd)
+        except ValueError as exc:
+            return {"status": "error", "reason": str(exc)}
         if not argv:
             return {"status": "error", "reason": "empty command"}
         if self.allowed_commands != {"*"} and argv[0] not in self.allowed_commands:

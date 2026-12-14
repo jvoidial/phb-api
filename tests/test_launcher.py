@@ -11,6 +11,9 @@ import launch  # noqa: E402
 
 
 class LauncherTests(unittest.TestCase):
+    def test_serves_root_application(self):
+        self.assertEqual(launch.API_DIR, launch.ROOT)
+
     def test_default_binds_loopback(self):
         command = launch.build_command("127.0.0.1", 8000)
         self.assertEqual(command[command.index("--host") + 1], "127.0.0.1")

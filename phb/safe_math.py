@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import math
 import operator
 
 _BIN_OPS = {
@@ -29,7 +30,10 @@ def _eval(node: ast.AST) -> int | float:
         right = _eval(node.right)
         if isinstance(node.op, ast.Pow) and abs(right) > _MAX_EXPONENT:
             raise ValueError("exponent is too large")
-        return _BIN_OPS[type(node.op)](left, right)
+        result = _BIN_OPS[type(node.op)](left, right)
+        if isinstance(result, complex) or (isinstance(result, float) and not math.isfinite(result)):
+            raise ValueError("result is not a finite real number")
+        return result
     if isinstance(node, ast.UnaryOp) and type(node.op) in _UNARY_OPS:
         return _UNARY_OPS[type(node.op)](_eval(node.operand))
     raise ValueError("unsupported expression")
