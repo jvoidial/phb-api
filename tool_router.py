@@ -1,5 +1,6 @@
 import time
-import math
+
+from phb.safe_math import safe_calc as _safe_calc
 
 # -------------------
 # SAFE TOOL SYSTEM
@@ -24,12 +25,8 @@ def run_tool(tool_name, input_text):
 # -------------------
 def safe_calc(expr):
     try:
-        allowed = "0123456789+-*/(). "
-        if not all(c in allowed for c in expr):
-            return "Invalid characters"
-
-        return str(eval(expr, {"__builtins__": {}}))
-    except:
+        return _safe_calc(expr)
+    except (SyntaxError, ValueError, ZeroDivisionError, OverflowError):
         return "Calc error"
 
 # -------------------

@@ -57,7 +57,7 @@ def release_lock():
 # START SERVER
 # -------------------------
 def start_api():
-    uvicorn.run("main:app", host="0.0.0.0", port=PORT)
+    uvicorn.run("main:app", host="0.0.0.0", port=PORT)  # nosec B104 - container listener
 
 
 # -------------------------

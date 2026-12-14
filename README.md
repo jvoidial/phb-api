@@ -40,6 +40,13 @@ on Python 3.10 and 3.12.
 Set `PHB_HOST=0.0.0.0` only when a firewall or reverse proxy protects the port.
 `PHB_PORT` changes the port.
 
+Any platform without a POSIX shell:
+
+```bash
+python launch.py
+python launch.py --host 0.0.0.0 --port 8080   # explicit public bind
+```
+
 Manual start:
 
 ```bash
@@ -51,7 +58,7 @@ Windows PowerShell:
 
 ```powershell
 py -m pip install -r requirements.txt
-py -m uvicorn main:app --host 127.0.0.1 --port 8000
+py launch.py
 ```
 
 Kernel boot (single-instance lock under `~/.phb`):

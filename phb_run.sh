@@ -1,3 +1,6 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -e
 echo "🧠 Starting PHB Neural v2..."
-uvicorn main:app --host 0.0.0.0 --port 8000
+HOST="${PHB_HOST:-127.0.0.1}"
+PORT="${PHB_PORT:-8000}"
+exec uvicorn main:app --host "$HOST" --port "$PORT"

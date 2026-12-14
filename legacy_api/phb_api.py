@@ -130,12 +130,12 @@ if __name__ == "__main__":
     mode = os.getenv("PHB_API_MODE", "fastapi").lower()
 
     if mode == "flask":
-        flask_app.run(host="0.0.0.0", port=int(os.getenv("PORT", "8000")))
+        flask_app.run(host="0.0.0.0", port=int(os.getenv("PORT", "8000")))  # nosec B104 - container listener
     else:
         import uvicorn
         uvicorn.run(
             "phb_api:fastapi_app",
-            host="0.0.0.0",
+            host="0.0.0.0",  # nosec B104 - container listener
             port=int(os.getenv("PORT", "8000")),
             reload=False,
         )

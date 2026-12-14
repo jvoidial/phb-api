@@ -35,14 +35,17 @@ def health():
     return {"status": "online", "service": "phb-api", "symbolic": phb_symbolic.VERSION}
 
 @app.get("/symbolic")
+@app.get("/api/symbolic")
 def symbolic_catalog():
     return phb_symbolic.describe()
 
 @app.get("/symbolic/vortex")
+@app.get("/api/symbolic/vortex")
 def symbolic_vortex(seed: str = "api"):
     return phb_symbolic.execute("VORTEX", {"seed": seed})
 
 @app.post("/symbolic/{command}")
+@app.post("/api/symbolic/{command}")
 def symbolic_command(command: str, payload: dict | None = None):
     return phb_symbolic.execute(command, payload or {})
 

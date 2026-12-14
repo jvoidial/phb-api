@@ -62,4 +62,5 @@ print(packet["portal"])
 ```
 
 The API exposes the same commands at `/symbolic` and
-`/symbolic/{command}`.
+`/symbolic/{command}`, with `/api/symbolic` and `/api/symbolic/{command}`
+as aliases for the command-center path.

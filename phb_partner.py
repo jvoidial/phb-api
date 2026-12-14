@@ -15,6 +15,7 @@ import urllib.request
 from collections import deque
 from dataclasses import dataclass
 from typing import Any, Callable, Iterable
+from urllib.parse import urlparse
 
 import jwt
 from jwt import PyJWK
@@ -22,6 +23,17 @@ from jwt import PyJWK
 
 class PartnerAuthError(Exception):
     """Raised when a partner token cannot be verified."""
+
+
+class _HttpsRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        parsed = urlparse(newurl)
+        if parsed.scheme != "https" or not parsed.netloc:
+            raise PartnerAuthError("JWKS redirect must use https")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_JWKS_OPENER = urllib.request.build_opener(_HttpsRedirectHandler())
 
 
 @dataclass(frozen=True)
@@ -255,8 +267,11 @@ class PartnerRateLimiter:
 
 
 def _fetch_jwks(uri: str) -> dict[str, Any]:
+    parsed = urlparse(uri)
+    if parsed.scheme != "https" or not parsed.netloc:
+        raise PartnerAuthError("JWKS URI must be an absolute https URL")
     request = urllib.request.Request(uri, headers={"User-Agent": "phb-api-partner-auth/1.0"})
-    with urllib.request.urlopen(request, timeout=5) as response:
+    with _JWKS_OPENER.open(request, timeout=5) as response:  # nosec B310 - scheme checked above and in redirects
         return json.load(response)
 
 
