@@ -1,0 +1,30 @@
+{
+  "partners": [
+    {
+      "name": "microsoft",
+      "display_name": "Microsoft / Xbox",
+      "enabled": false,
+      "issuer_template": "https://login.microsoftonline.com/{tenant_id}/v2.0",
+      "jwks_uri_template": "https://login.microsoftonline.com/{tenant_id}/discovery/v2.0/keys",
+      "audience": "api://phb-api",
+      "allowed_tenants": [
+        "72f988bf-86f1-41af-91ab-2d7cd011db47"
+      ],
+      "tenant_claim": "tid",
+      "tier": "partner",
+      "rate_limit_per_minute": 120
+    },
+    {
+      "name": "epic",
+      "display_name": "Epic Games",
+      "enabled": false,
+      "issuer": "https://REPLACE_WITH_EPIC_OIDC_ISSUER",
+      "jwks_uri": "https://REPLACE_WITH_EPIC_JWKS_URI",
+      "audience": "phb-api",
+      "allowed_tenants": [],
+      "tenant_claim": "tid",
+      "tier": "partner",
+      "rate_limit_per_minute": 120
+    }
+  ]
+}

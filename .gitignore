@@ -3,6 +3,9 @@
 *.log
 *.json
 
+# tracked example config; real partner configs stay ignored
+!config/partners.example.json
+
 # experimental layers
 main_v*.py
 phb_v*_*.sh
