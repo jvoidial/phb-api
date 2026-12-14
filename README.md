@@ -83,6 +83,9 @@ docker run -p 8000:8000 phb-api
 | GET | `/symbolic/vortex` | Deterministic vortex snapshot |
 | POST | `/symbolic/{command}` | Execute a symbolic command |
 | POST | `/message` | Echo with per-user in-memory history |
+| GET | `/partner/me` | Verified partner identity |
+| POST | `/partner/message` | Partner message with identity and rate limit |
+| POST | `/partner/symbolic/{command}` | Partner symbolic command |
 | POST | `/v1/companion` | Companion routing (`app.py`) |
 
 ## Symbolic protocol
@@ -101,6 +104,22 @@ curl -s -X POST localhost:8000/symbolic/classify \
 ```
 
 See [docs/SYMBOLIC_PROTOCOL.md](docs/SYMBOLIC_PROTOCOL.md).
+
+## Partner access
+
+Partner organizations can use the API without a PHB API key by presenting a
+short-lived OIDC bearer token. The API verifies the signature, issuer,
+audience, expiry, and tenant allowlist before accepting the request.
+
+```bash
+export PHB_PARTNER_CONFIG="$PWD/config/partners.json"
+curl -s localhost:8000/partner/me \
+  -H "Authorization: Bearer $PARTNER_OIDC_TOKEN"
+```
+
+Copy [`config/partners.example.json`](config/partners.example.json) and enable
+only the tenants you intend to authorize. Do not authorize by email domain
+alone. See [docs/PARTNER_ACCESS.md](docs/PARTNER_ACCESS.md).
 
 ## Tests
 
