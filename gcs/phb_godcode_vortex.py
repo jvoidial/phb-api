@@ -110,7 +110,7 @@ def draw(lines, particles, tick, plasma_strength, immortality):
     print("═" * WIDTH)
 
 def main():
-    os.makedirs(os.path.expanduser("\~/gcs/data"), exist_ok=True)
+    os.makedirs(os.path.expanduser("~/gcs/data"), exist_ok=True)
     lines = [FieldLine(x, random.randint(0, 100)) for x in range(0, WIDTH, 6)]
     particles = [MagicParticle() for _ in range(160)]
 
