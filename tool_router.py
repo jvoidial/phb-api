@@ -1,6 +1,8 @@
 import time
 import math
 
+from safe_math import evaluate
+
 # -------------------
 # SAFE TOOL SYSTEM
 # -------------------
@@ -28,7 +30,7 @@ def safe_calc(expr):
         if not all(c in allowed for c in expr):
             return "Invalid characters"
 
-        return str(eval(expr, {"__builtins__": {}}))
+        return str(evaluate(expr))
     except:
         return "Calc error"
 

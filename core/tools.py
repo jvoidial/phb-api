@@ -1,5 +1,7 @@
 import time
 
+from safe_math import evaluate
+
 def run_tool(msg):
     msg = msg.lower()
 
@@ -9,7 +11,7 @@ def run_tool(msg):
     if "calc" in msg:
         try:
             expr = msg.replace("calc", "").strip()
-            return str(eval(expr))
+            return str(evaluate(expr))
         except:
             return "calc error"
 

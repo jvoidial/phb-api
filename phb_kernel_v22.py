@@ -1,4 +1,6 @@
 import time
+
+from safe_math import evaluate
 from phb_memory_v22 import write
 from phb_event_worker_v22 import push, start_worker
 
@@ -13,7 +15,7 @@ def tool_exec(tool, data):
 
     if tool == "calc":
         try:
-            return str(eval(data, {"__builtins__": {}}))
+            return str(evaluate(data))
         except:
             return "error"
 
